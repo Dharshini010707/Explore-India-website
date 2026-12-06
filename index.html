@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore India – Discover the States of India</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. COLOURS (flag inspired) ===== */
+:root{--saffron:#FF9933;--white:#fff;--green:#138808;--navy:#000080;--ink:#1d2340;--bg:#fff8ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+
+/* ===== 2. NAVIGATION BAR ===== */
+nav{position:sticky;top:0;z-index:50;background:var(--navy);display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.2rem;box-shadow:0 3px 12px rgba(0,0,0,.3);border-bottom:4px solid var(--saffron)}
+.logo{color:#fff;font-weight:600;text-decoration:none;font-size:1.1rem}
+.nav-right{display:flex;gap:.8rem;align-items:center}
+.nav-right a,.dd-btn{color:#fff;background:none;border:2px solid transparent;font:inherit;padding:.4rem .9rem;border-radius:30px;cursor:pointer;text-decoration:none;transition:.3s}
+.nav-right a:hover,.dd-btn:hover,.dropdown.open .dd-btn{background:var(--saffron);color:var(--navy);transform:translateY(-2px)}
+.dropdown{position:relative}
+.dd-menu{display:none;position:absolute;right:0;top:110%;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:240px;max-height:70vh;overflow-y:auto;padding:.4rem}
+.dropdown.open .dd-menu{display:block;animation:pop .25s}
+.dd-menu button{display:block;width:100%;text-align:left;background:none;border:none;font:inherit;padding:.45rem .8rem;border-radius:8px;cursor:pointer;color:var(--ink);transition:.2s}
+.dd-menu button:hover{background:var(--green);color:#fff;padding-left:1.2rem}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ===== HOMEPAGE HERO ===== */
+.hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:6rem 1rem 7rem;
+ background:linear-gradient(180deg,rgba(255,153,51,.95) 0%,rgba(255,153,51,.85) 30%,rgba(255,255,255,.9) 45%,rgba(255,255,255,.9) 55%,rgba(19,136,8,.85) 70%,rgba(19,136,8,.95) 100%)}
+.hero svg{position:absolute;left:50%;top:50%;width:min(520px,90vw);transform:translate(-50%,-50%);opacity:.22;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero>*:not(svg){position:relative}
+.hero h1{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,9vw,5.5rem);letter-spacing:.08em;color:var(--navy);text-shadow:0 3px 0 rgba(255,255,255,.7);animation:rise 1s}
+.hero p{font-size:clamp(1rem,3vw,1.5rem);margin:1rem auto;max-width:700px;color:var(--navy);font-weight:600;background:rgba(255,255,255,.75);border-radius:40px;padding:.5rem 1.2rem;animation:rise 1.4s}
+.btn{display:inline-block;margin-top:1rem;background:var(--navy);color:#fff;border:none;padding:.8rem 2rem;border-radius:40px;font:600 1rem 'Poppins';cursor:pointer;transition:.3s;box-shadow:0 6px 16px rgba(0,0,128,.35)}
+.btn:hover{transform:translateY(-4px) scale(1.05);background:var(--saffron);color:var(--navy)}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+/* ===== STATE GRID ===== */
+section{max-width:1100px;margin:auto;padding:2.5rem 1rem}
+h2{font-family:'Playfair Display',serif;color:var(--navy);text-align:center;font-size:2rem;margin-bottom:1.2rem}
+h2::after{content:"";display:block;width:90px;height:5px;margin:.4rem auto 0;border-radius:5px;background:linear-gradient(90deg,var(--saffron),#fff,var(--green))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+.chip{background:#fff;border:2px solid var(--saffron);border-radius:14px;padding:.7rem .4rem;font:inherit;font-size:.9rem;cursor:pointer;color:var(--navy);transition:.3s;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.chip:hover,.chip.active{background:var(--navy);color:#fff;transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,128,.3)}
+
+/* ===== STATE INFORMATION CARDS ===== */
+#info{display:none}
+.card{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden;animation:rise .6s}
+.pic{height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:1rem}
+.pic .emoji{font-size:5rem;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.pic h3{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,6vw,3rem);text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.body{padding:1.5rem}
+.intro{font-size:1.1rem;margin-bottom:1.2rem;border-left:5px solid var(--saffron);padding-left:1rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.fact{background:var(--bg);border-radius:14px;padding:1rem;border-top:4px solid var(--green);transition:.3s}
+.fact:hover{transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.fact b{display:block;color:var(--navy);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.learn{margin-top:1.5rem;text-align:center;background:linear-gradient(90deg,#fff3e0,#fff,#e8f5e9);border-radius:16px;padding:1.2rem}
+.learn h4{color:var(--navy);margin-bottom:.4rem}
+.learn a{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:.6rem 1.4rem;border-radius:30px;transition:.3s}
+.learn a:hover{background:var(--navy);transform:scale(1.07)}
+
+/* ===== FOOTER ===== */
+footer{background:var(--navy);color:#fff;text-align:center;padding:2rem 1rem;border-top:6px solid var(--saffron);box-shadow:inset 0 -6px 0 var(--green)}
+footer h3{color:var(--saffron);margin-bottom:.5rem}
+footer p{max-width:700px;margin:auto;font-size:.95rem}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){.logo{font-size:.9rem}.hero{padding:4rem 1rem 5rem}.pic{height:180px}.nav-right a{display:none}}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav>
+  <a class="logo" href="#home">🇮🇳 Explore India</a>
+  <div class="nav-right">
+    <a href="#home">Home</a>
+    <a href="#states">All States</a>
+    <div class="dropdown" id="dropdown">
+      <button class="dd-btn" id="ddBtn">Select a State ▾</button>
+      <div class="dd-menu" id="ddMenu"></div> <!-- filled by JavaScript -->
+    </div>
+  </div>
+</nav>
+
+<!-- HOMEPAGE -->
+<header class="hero" id="home">
+  <!-- Ashoka Chakra background (24 spokes drawn by JavaScript) -->
+  <svg viewBox="-100 -100 200 200" id="chakra" fill="none" stroke="#000080" stroke-width="2">
+    <circle r="95" stroke-width="5"/><circle r="12" fill="#000080"/>
+  </svg>
+  <h1>EXPLORE INDIA</h1>
+  <p>Discover the Beauty, Culture and History of Indian States.</p>
+  <a class="btn" href="#states" style="text-decoration:none">Start Exploring ↓</a>
+</header>
+
+<!-- STATE BUTTONS -->
+<section id="states">
+  <h2>The 28 States of India</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- STATE INFORMATION (hidden until a state is chosen) -->
+<section id="info">
+  <div class="card">
+    <div class="pic" id="pic"><div class="emoji" id="emoji"></div><h3 id="sName"></h3></div>
+    <div class="body">
+      <p class="intro" id="sIntro"></p>
+      <div class="facts">
+        <div class="fact"><b>🏛️ Capital</b><span id="sCap"></span></div>
+        <div class="fact"><b>📅 Year of Formation</b><span id="sYear"></span></div>
+        <div class="fact"><b>🗣️ Languages</b><span id="sLang"></span></div>
+        <div class="fact"><b>📍 Tourist Attractions</b><span id="sTour"></span></div>
+        <div class="fact"><b>🍛 Traditional Food</b><span id="sFood"></span></div>
+        <div class="fact"><b>🎉 Festivals</b><span id="sFest"></span></div>
+      </div>
+      <div class="learn">
+        <h4>📚 Learn More</h4>
+        <a id="sLink" href="#" target="_blank" rel="noopener">Read the article on Wikipedia ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <h3>Explore India – Unity in Diversity.</h3>
+  <p>India is home to hundreds of languages, many religions, and countless traditions. Each state adds its own colour to the nation, and learning about them helps us respect and celebrate what makes us one.</p>
+</footer>
+
+<script>
+/* ===== DATA: the 28 states (Union Territories are NOT included) =====
+   Each item: [name, capital, year formed, languages, attractions, food, festivals, intro, emoji, Wikipedia page name]
+   To use a real photo, add an image URL as an extra item and show it inside the .pic box. */
+const states = [
+["Andhra Pradesh","Amaravati","1956","Telugu, Urdu","Tirumala Venkateswara Temple, Araku Valley, Visakhapatnam beaches, Borra Caves","Pulihora, Gongura pachadi, Pesarattu","Ugadi, Sankranti, Brahmotsavam","A rice-rich coastal state on the Bay of Bengal, known for grand temples and spicy cuisine.","🍚","Andhra_Pradesh"],
+["Arunachal Pradesh","Itanagar","1987","Hindi, English, Nyishi, Adi, Monpa","Tawang Monastery, Ziro Valley, Namdapha National Park, Sela Pass","Thukpa, Pika Pila, bamboo shoot dishes","Losar, Solung, Mopin","The 'Land of the Dawn-Lit Mountains' is the first part of India to see the sunrise.","🌄","Arunachal_Pradesh"],
+["Assam","Dispur","1947","Assamese, Bodo, Bengali","Kaziranga National Park, Majuli Island, Kamakhya Temple, tea gardens","Masor Tenga, Khar, Pitha","Bihu, Ambubachi Mela, Baishagu","Famous for tea, the one-horned rhino and the mighty Brahmaputra river.","🦏","Assam"],
+["Bihar","Patna","1912","Hindi, Maithili, Urdu","Mahabodhi Temple (Bodh Gaya), Nalanda ruins, Rajgir, Vikramshila","Litti Chokha, Sattu paratha, Khaja","Chhath Puja, Sama-Chakeva, Bihula","An ancient land of learning where Buddhism and Jainism flourished.","🙏","Bihar"],
+["Chhattisgarh","Raipur","2000","Hindi, Chhattisgarhi","Chitrakote Falls, Bastar, Sirpur, Kanger Valley National Park","Chila, Fara, Bafauri","Bastar Dussehra, Madai, Pola","A forest-rich state with vibrant tribal art, music and waterfalls.","🌳","Chhattisgarh"],
+["Goa","Panaji","1987","Konkani, Marathi, English","Baga Beach, Basilica of Bom Jesus, Dudhsagar Falls, Fort Aguada","Fish curry rice, Bebinca, Vindaloo","Goa Carnival, Shigmo, Sao Joao","India's smallest state by area, blending golden beaches with Portuguese-era heritage.","🏖️","Goa"],
+["Gujarat","Gandhinagar","1960","Gujarati, Hindi","Statue of Unity, Gir National Park, Rann of Kutch, Somnath Temple","Dhokla, Thepla, Khandvi","Navratri (Garba), Uttarayan, Rann Utsav","The birthplace of Mahatma Gandhi and the only home of the Asiatic lion.","🦁","Gujarat"],
+["Haryana","Chandigarh","1966","Hindi, Haryanvi, Punjabi","Kurukshetra, Sultanpur Bird Sanctuary, Pinjore Gardens, Morni Hills","Bajra khichdi, Kadhi pakora, Lassi","Teej, Baisakhi, Surajkund Crafts Mela","A farming heartland near Delhi, linked to the epic Mahabharata.","🌾","Haryana"],
+["Himachal Pradesh","Shimla","1971","Hindi, Pahari","Shimla Ridge, Manali, Dharamshala, Spiti Valley","Siddu, Chha Gosht, Dham","Kullu Dussehra, Losar, Minjar Fair","A Himalayan state of snow peaks, apple orchards and hill stations.","⛰️","Himachal_Pradesh"],
+["Jharkhand","Ranchi","2000","Hindi, Santhali, Mundari","Hundru Falls, Betla National Park, Baidyanath Dham, Netarhat","Dhuska, Litti Chokha, Rugra","Sarhul, Karma, Tusu Parab","The 'Land of Forests', rich in minerals and tribal culture.","🌲","Jharkhand"],
+["Karnataka","Bengaluru","1956","Kannada","Hampi, Mysuru Palace, Coorg, Jog Falls","Bisi Bele Bath, Masala Dosa, Mysore Pak","Mysuru Dasara, Ugadi, Karaga","Home to ancient empires, royal palaces and India's tech capital.","🏰","Karnataka"],
+["Kerala","Thiruvananthapuram","1956","Malayalam, English","Alleppey backwaters, Munnar, Kovalam, Periyar Wildlife Sanctuary","Sadya, Appam with stew, Puttu and Kadala","Onam, Vishu, Thrissur Pooram","'God's Own Country' is famous for backwaters, spices and high literacy.","🌴","Kerala"],
+["Madhya Pradesh","Bhopal","1956","Hindi","Khajuraho Temples, Sanchi Stupa, Kanha National Park, Gwalior Fort","Poha-Jalebi, Dal Bafla, Bhutte ka Kees","Khajuraho Dance Festival, Ujjain Simhastha, Bhagoria","The 'Heart of India', known for tigers, forts and ancient monuments.","🐅","Madhya_Pradesh"],
+["Maharashtra","Mumbai","1960","Marathi, Hindi","Gateway of India, Ajanta and Ellora Caves, Lonavala, Shirdi","Vada Pav, Puran Poli, Misal Pav","Ganesh Chaturthi, Gudi Padwa, Diwali","Home to Mumbai, the financial capital, and the rock-cut caves of Ajanta and Ellora.","🏙️","Maharashtra"],
+["Manipur","Imphal","1972","Meiteilon (Manipuri), English","Loktak Lake, Kangla Fort, Keibul Lamjao National Park, Ima Keithel","Eromba, Singju, Chak-hao Kheer","Yaoshang, Lai Haraoba, Ningol Chakouba","The 'Jewel of India', known for classical Manipuri dance and floating islands.","💃","Manipur"],
+["Meghalaya","Shillong","1972","Khasi, Garo, English","Living Root Bridges, Mawlynnong, Dawki River, Cherrapunji","Jadoh, Dohneiiong, Tungrymbai","Wangala, Nongkrem Dance, Behdienkhlam","The 'Abode of Clouds', among the wettest places on Earth.","☁️","Meghalaya"],
+["Mizoram","Aizawl","1987","Mizo, English","Phawngpui (Blue Mountain), Vantawng Falls, Reiek, Tam Dil Lake","Bai, Vawksa Rep, Koat Pitha","Chapchar Kut, Mim Kut, Pawl Kut","A hilly state of bamboo forests, with very high literacy and warm hospitality.","🎋","Mizoram"],
+["Nagaland","Kohima","1963","English, Nagamese, Ao, Angami","Kisama Heritage Village, Dzukou Valley, Khonoma, Kohima War Cemetery","Smoked pork with bamboo shoot, Axone, Galho","Hornbill Festival, Moatsu, Sekrenyi","The 'Land of Festivals', home to many proud Naga tribes.","🦜","Nagaland"],
+["Odisha","Bhubaneswar","1936","Odia","Konark Sun Temple, Jagannath Temple (Puri), Chilika Lake, Lingaraj Temple","Pakhala, Dalma, Chhena Poda","Rath Yatra, Durga Puja, Konark Dance Festival","A land of magnificent temples, classical Odissi dance and a long coastline.","☀️","Odisha"],
+["Punjab","Chandigarh","1966","Punjabi","Golden Temple (Amritsar), Jallianwala Bagh, Wagah Border, Anandpur Sahib","Sarson da Saag with Makki di Roti, Amritsari Kulcha, Lassi","Baisakhi, Lohri, Gurpurab","The 'Land of Five Rivers', India's food bowl and the centre of Sikh heritage.","🌻","Punjab,_India"],
+["Rajasthan","Jaipur","1949","Hindi, Rajasthani","Amber Fort, Udaipur City Palace, Jaisalmer, Ranthambore National Park","Dal Baati Churma, Gatte ki Sabzi, Laal Maas","Pushkar Camel Fair, Teej, Gangaur","The 'Land of Kings', full of forts, palaces, deserts and colourful culture.","🐪","Rajasthan"],
+["Sikkim","Gangtok","1975","Nepali, Sikkimese, Lepcha, English","Tsomgo Lake, Rumtek Monastery, Nathula Pass, Khangchendzonga National Park","Momos, Thukpa, Gundruk","Losar, Saga Dawa, Pang Lhabsol","A tiny, peaceful Himalayan state and India's first fully organic state.","❄️","Sikkim"],
+["Tamil Nadu","Chennai","1956","Tamil","Meenakshi Temple (Madurai), Mahabalipuram, Ooty, Brihadeeswara Temple","Idli-Sambar, Pongal, Chettinad chicken","Pongal, Tamil New Year, Karthigai Deepam","A land of Dravidian temples, classical Bharatanatyam and one of the oldest living languages.","🛕","Tamil_Nadu"],
+["Telangana","Hyderabad","2014","Telugu, Urdu","Charminar, Golconda Fort, Ramoji Film City, Warangal Fort","Hyderabadi Biryani, Haleem, Double ka Meetha","Bathukamma, Bonalu, Dasara","India's youngest state, famous for the historic city of Hyderabad and its pearls.","🕌","Telangana"],
+["Tripura","Agartala","1972","Bengali, Kokborok","Ujjayanta Palace, Neermahal, Unakoti, Tripura Sundari Temple","Mui Borok, Chakhwi, Berma","Garia Puja, Kharchi Puja, Durga Puja","A small north-eastern state of royal palaces, rock carvings and bamboo crafts.","🏯","Tripura"],
+["Uttar Pradesh","Lucknow","1950","Hindi, Urdu","Taj Mahal (Agra), Varanasi Ghats, Ayodhya, Fatehpur Sikri","Tunday Kebab, Petha, Chaat","Kumbh Mela, Dev Deepawali, Holi (Braj)","India's most populous state, home to the Taj Mahal and the holy Ganga.","🏛️","Uttar_Pradesh"],
+["Uttarakhand","Dehradun","2000","Hindi, Garhwali, Kumaoni","Rishikesh, Nainital, Valley of Flowers, Jim Corbett National Park","Kafuli, Bal Mithai, Aloo ke Gutke","Kumbh Mela (Haridwar), Nanda Devi Raj Jat, Harela","The 'Land of the Gods', with sacred Himalayan shrines and the Char Dham pilgrimage.","🧘","Uttarakhand"],
+["West Bengal","Kolkata","1947","Bengali, English","Victoria Memorial, Sundarbans, Darjeeling, Howrah Bridge","Rosogolla, Macher Jhol, Mishti Doi","Durga Puja, Poila Baisakh, Kali Puja","A cultural capital of poets, artists and sweets, from the Sundarbans to the Himalayan foothills.","🐯","West_Bengal"]
+];
+
+/* ===== PAGE ELEMENTS ===== */
+const grid = document.getElementById('grid');
+const menu = document.getElementById('ddMenu');
+const dropdown = document.getElementById('dropdown');
+
+/* Draw the 24 spokes of the Ashoka Chakra */
+const chakra = document.getElementById('chakra');
+for (let i = 0; i < 24; i++) {
+  const a = i * 15 * Math.PI / 180;
+  chakra.insertAdjacentHTML('beforeend',
+    `<line x1="${12*Math.cos(a)}" y1="${12*Math.sin(a)}" x2="${95*Math.cos(a)}" y2="${95*Math.sin(a)}"/>`);
+}
+
+/* Build the dropdown items and the grid buttons from the data */
+states.forEach((s, i) => {
+  const item = document.createElement('button');
+  item.textContent = s[0];
+  item.onclick = () => { showState(i); dropdown.classList.remove('open'); };
+  menu.appendChild(item);
+
+  const chip = document.createElement('button');
+  chip.className = 'chip';
+  chip.textContent = s[8] + ' ' + s[0];
+  chip.onclick = () => showState(i);
+  grid.appendChild(chip);
+});
+
+/* Open/close the dropdown */
+document.getElementById('ddBtn').onclick = e => { e.stopPropagation(); dropdown.classList.toggle('open'); };
+document.addEventListener('click', () => dropdown.classList.remove('open'));
+
+/* ===== SHOW A STATE (no page reload) ===== */
+function showState(i) {
+  const s = states[i];
+  const set = (id, text) => document.getElementById(id).textContent = text;
+  set('sName', s[0]); set('emoji', s[8]); set('sIntro', s[7]);
+  set('sCap', s[1]); set('sYear', s[2]); set('sLang', s[3]);
+  set('sTour', s[4]); set('sFood', s[5]); set('sFest', s[6]);
+
+  /* Picture banner: a unique colour gradient for every state */
+  const hue = Math.round(i * 360 / states.length);
+  document.getElementById('pic').style.background =
+    `linear-gradient(135deg, hsl(${hue},75%,45%), hsl(${(hue+50)%360},70%,30%))`;
+
+  /* Article link opens in a new tab */
+  const link = document.getElementById('sLink');
+  link.href = 'https://en.wikipedia.org/wiki/' + s[9];
+  link.textContent = 'Read about ' + s[0] + ' on Wikipedia ↗';
+
+  /* Highlight the chosen button, show the card and scroll to it */
+  document.querySelectorAll('.chip').forEach((c, n) => c.classList.toggle('active', n === i));
+  const info = document.getElementById('info');
+  info.style.display = 'block';
+  const card = info.querySelector('.card');
+  card.style.animation = 'none'; card.offsetHeight; card.style.animation = '';
+  info.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

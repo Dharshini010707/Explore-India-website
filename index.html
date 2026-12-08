@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explore India – Discover the States of India</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 /* ===== 1. COLOURS (flag inspired) ===== */
 :root{--saffron:#FF9933;--white:#fff;--green:#138808;--navy:#000080;--ink:#1d2340;--bg:#fff8ef}
@@ -62,6 +63,35 @@ h2::after{content:"";display:block;width:90px;height:5px;margin:.4rem auto 0;bor
 .learn a{display:inline-block;background:var(--green);color:#fff;text-decoration:none;padding:.6rem 1.4rem;border-radius:30px;transition:.3s}
 .learn a:hover{background:var(--navy);transform:scale(1.07)}
 
+/* ===== WEATHER AND MAP TOOLS ===== */
+.explore-tools{margin:1.5rem 0;padding:1.2rem;background:#f5f7ff;border:1px solid #e1e6f5;border-radius:18px}
+.tool-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:.8rem}
+.tool-btn{border:0;border-radius:30px;padding:.75rem 1.25rem;font:600 .95rem 'Poppins';cursor:pointer;transition:.25s;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.tool-btn:hover{transform:translateY(-3px)}
+.weather-btn{background:#ff9933;color:#182044}.map-btn{background:#000080;color:#fff}
+.tool-panel{display:none;margin-top:1rem;padding:1rem;background:#fff;border-radius:14px}
+.tool-panel.visible{display:block;animation:rise .35s}
+.weather-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-top:.8rem}
+.weather-item{padding:.8rem;background:#fff8ef;border-radius:12px;border-left:4px solid #138808}
+.weather-item b{display:block;color:#000080;font-size:.78rem;text-transform:uppercase}
+.weather-item span{font-size:1.05rem;font-weight:600}
+.tool-message{text-align:center;color:#596078;padding:.5rem}
+#stateMap{height:360px;width:100%;border-radius:14px;margin-top:.7rem;z-index:1}
+.map-caption{text-align:center;color:#596078;font-size:.85rem;margin-top:.5rem}
+@media(max-width:600px){#stateMap{height:280px}.tool-btn{width:100%}}
+
+/* ===== LOCATION AND ROUTE FINDER ===== */
+.route-tools{margin-top:1rem;padding:1rem;background:#f8fafc;border:1px solid #dce3f2;border-radius:14px}
+.route-tools h4{color:#000080;text-align:center;margin-bottom:.7rem}
+.route-row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.65rem 0}
+.route-row input{flex:1;min-width:190px;padding:.75rem .9rem;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.location-btn{background:#138808;color:#fff}
+.route-btn{background:#000080;color:#fff}
+.reset-route-btn{background:#e8edf7;color:#182044}
+.route-status{margin-top:.65rem;text-align:center;color:#596078;font-size:.9rem;min-height:1.5rem}
+.route-results{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-top:.5rem;font-weight:600;color:#000080}
+@media(max-width:600px){.route-row input,.route-row .tool-btn{width:100%}}
+
 /* ===== FOOTER ===== */
 footer{background:var(--navy);color:#fff;text-align:center;padding:2rem 1rem;border-top:6px solid var(--saffron);box-shadow:inset 0 -6px 0 var(--green)}
 footer h3{color:var(--saffron);margin-bottom:.5rem}
@@ -97,6 +127,7 @@ footer p{max-width:700px;margin:auto;font-size:.95rem}
   <a class="btn" href="#states" style="text-decoration:none">Start Exploring ↓</a>
 </header>
 
+
 <!-- STATE BUTTONS -->
 <section id="states">
   <h2>The 28 States of India</h2>
@@ -117,6 +148,38 @@ footer p{max-width:700px;margin:auto;font-size:.95rem}
         <div class="fact"><b>🍛 Traditional Food</b><span id="sFood"></span></div>
         <div class="fact"><b>🎉 Festivals</b><span id="sFest"></span></div>
       </div>
+      <div class="explore-tools">
+        <h3 style="text-align:center;color:#000080;margin-bottom:.9rem">Explore This State</h3>
+        <div class="tool-buttons">
+          <button class="tool-btn weather-btn" id="weatherBtn" type="button" onclick="checkWeather()">☀️ Check Weather</button>
+          <button class="tool-btn map-btn" id="mapBtn" type="button" onclick="toggleStateMap()">🗺️ View Map</button>
+        </div>
+        <div class="tool-panel" id="weatherPanel" aria-live="polite">
+          <h4 style="color:#000080;text-align:center">Current Weather in <span id="weatherCity">the state capital</span></h4>
+          <p class="tool-message" id="weatherMessage">Select a state, then check its weather.</p>
+          <div class="weather-grid" id="weatherDetails"></div>
+        </div>
+        <div class="tool-panel" id="mapPanel">
+          <h4 style="color:#000080;text-align:center">Map of <span id="mapStateName">the selected state</span></h4>
+          <div id="stateMap" role="application" aria-label="Interactive map showing the state capital"></div>
+          <p class="map-caption" id="mapCaption">The marker shows the state capital. Zoom and move around the map to explore.</p>
+          <div class="route-tools">
+            <h4>📍 Find a Route from Your Location</h4>
+            <div class="route-row">
+              <button class="tool-btn location-btn" id="useLocationBtn" type="button" onclick="useMyLocation()">📍 Use My Location</button>
+            </div>
+            <p class="map-caption" id="startLocationText">Your location has not been selected yet.</p>
+            <div class="route-row">
+              <input id="destinationInput" type="text" placeholder="Enter destination (e.g. Marina Beach, Chennai)" aria-label="Destination">
+              <button class="tool-btn route-btn" id="findRouteBtn" type="button" onclick="findRoute()">Find Route</button>
+              <button class="tool-btn reset-route-btn" type="button" onclick="clearRoute()">Reset</button>
+            </div>
+            <p class="map-caption">You can also click a point on the map to choose your destination.</p>
+            <p class="route-status" id="routeStatus" aria-live="polite">Allow location access, then enter a destination or click the map.</p>
+            <div class="route-results" id="routeResults"></div>
+          </div>
+        </div>
+      </div>
       <div class="learn">
         <h4>📚 Learn More</h4>
         <a id="sLink" href="#" target="_blank" rel="noopener">Read the article on Wikipedia ↗</a>
@@ -131,6 +194,7 @@ footer p{max-width:700px;margin:auto;font-size:.95rem}
   <p>India is home to hundreds of languages, many religions, and countless traditions. Each state adds its own colour to the nation, and learning about them helps us respect and celebrate what makes us one.</p>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* ===== DATA: the 28 states (Union Territories are NOT included) =====
    Each item: [name, capital, year formed, languages, attractions, food, festivals, intro, emoji, Wikipedia page name]
@@ -197,9 +261,272 @@ states.forEach((s, i) => {
 document.getElementById('ddBtn').onclick = e => { e.stopPropagation(); dropdown.classList.toggle('open'); };
 document.addEventListener('click', () => dropdown.classList.remove('open'));
 
+/* ===== WEATHER AND MAP DATA ===== */
+// Coordinates are for each state's capital city, used to centre its map and weather lookup.
+const capitalCoordinates = {
+  'Amaravati':[16.5062,80.6480], 'Itanagar':[27.0844,93.6053], 'Dispur':[26.1433,91.7898],
+  'Patna':[25.5941,85.1376], 'Raipur':[21.2514,81.6296], 'Panaji':[15.4909,73.8278],
+  'Gandhinagar':[23.2156,72.6369], 'Chandigarh':[30.7333,76.7794], 'Shimla':[31.1048,77.1734],
+  'Ranchi':[23.3441,85.3096], 'Bengaluru':[12.9716,77.5946], 'Thiruvananthapuram':[8.5241,76.9366],
+  'Bhopal':[23.2599,77.4126], 'Mumbai':[19.0760,72.8777], 'Imphal':[24.8170,93.9368],
+  'Shillong':[25.5788,91.8933], 'Aizawl':[23.7271,92.7176], 'Kohima':[25.6751,94.1086],
+  'Bhubaneswar':[20.2961,85.8245], 'Jaipur':[26.9124,75.7873], 'Gangtok':[27.3389,88.6065],
+  'Chennai':[13.0827,80.2707], 'Hyderabad':[17.3850,78.4867], 'Agartala':[23.8315,91.2868],
+  'Lucknow':[26.8467,80.9462], 'Dehradun':[30.3165,78.0322], 'Kolkata':[22.5726,88.3639]
+};
+
+let selectedState = null;
+let stateMap = null;
+let stateMapMarker = null;
+
+// Location and route-finder state.
+let visitorCoordinates = null;
+let visitorLocationMarker = null;
+let destinationMarker = null;
+let routeLine = null;
+let selectedDestinationCoordinates = null;
+let selectedDestinationName = '';
+
+function weatherDescription(code) {
+  const descriptions = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
+    45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Moderate drizzle',55:'Dense drizzle',
+    61:'Slight rain',63:'Moderate rain',65:'Heavy rain',71:'Slight snow',73:'Moderate snow',
+    75:'Heavy snow',80:'Rain showers',81:'Moderate rain showers',82:'Violent rain showers',
+    95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'};
+  return descriptions[code] || 'Weather conditions unavailable';
+}
+
+async function checkWeather() {
+  if (!selectedState) return;
+  const panel = document.getElementById('weatherPanel');
+  const message = document.getElementById('weatherMessage');
+  const details = document.getElementById('weatherDetails');
+  const city = selectedState[1];
+  panel.classList.add('visible');
+  document.getElementById('weatherCity').textContent = city;
+  details.replaceChildren();
+  message.textContent = 'Fetching the latest weather...';
+
+  try {
+    // Use the selected capital's coordinates; Open-Meteo does not require an API key.
+    const coords = capitalCoordinates[city];
+    if (!coords) throw new Error('Coordinates for this capital are not available.');
+    const weatherUrl = `http://127.0.0.1:8000/api/weather?latitude=${coords[0]}&longitude=${coords[1]}`;
+    const weatherResponse = await fetch(weatherUrl);
+    if (!weatherResponse.ok) throw new Error('Weather service is unavailable.');
+    const weatherData = await weatherResponse.json();
+    const current = weatherData.current;
+    const units = weatherData.current_units || {};
+    const items = [
+      ['🌡️ Temperature', `${current.temperature_2m}${units.temperature_2m || '°C'}`],
+      ['🌤️ Conditions', weatherDescription(current.weather_code)],
+      ['🤗 Feels Like', `${current.apparent_temperature}${units.apparent_temperature || '°C'}`],
+      ['💧 Humidity', `${current.relative_humidity_2m}${units.relative_humidity_2m || '%'}`],
+      ['🌧️ Precipitation', `${current.precipitation}${units.precipitation || ' mm'}`],
+      ['💨 Wind Speed', `${current.wind_speed_10m}${units.wind_speed_10m || ' km/h'}`]
+    ];
+    items.forEach(([label, value]) => {
+      const item = document.createElement('div');
+      item.className = 'weather-item';
+      const heading = document.createElement('b'); heading.textContent = label;
+      const result = document.createElement('span'); result.textContent = value;
+      item.append(heading, result); details.appendChild(item);
+    });
+    message.textContent = `Latest available conditions for ${city}, India. Updated: ${new Date(current.time).toLocaleString()}`;
+  } catch (error) {
+    message.textContent = 'Weather could not be loaded. Please check your internet connection and try again.';
+    console.error('Weather lookup failed:', error);
+  }
+}
+
+function toggleStateMap() {
+  if (!selectedState) return;
+  const panel = document.getElementById('mapPanel');
+  const willOpen = !panel.classList.contains('visible');
+  panel.classList.toggle('visible', willOpen);
+  if (!willOpen) return;
+
+  const capital = selectedState[1];
+  const coords = capitalCoordinates[capital];
+  document.getElementById('mapStateName').textContent = selectedState[0];
+  document.getElementById('mapCaption').textContent = `Showing ${capital}, the capital of ${selectedState[0]}. Use the +/− controls to zoom and drag to explore.`;
+  if (!coords) {
+    document.getElementById('mapCaption').textContent = 'Map coordinates are not available for this capital yet.';
+    return;
+  }
+
+  if (!stateMap) {
+    stateMap = L.map('stateMap').setView(coords, 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }).addTo(stateMap);
+    stateMapMarker = L.marker(coords).addTo(stateMap);
+    stateMap.on('click', event => {
+      if (!visitorCoordinates) {
+        setRouteStatus('First click “Use My Location” to set your starting point.');
+        return;
+      }
+      drawRoute([event.latlng.lat, event.latlng.lng],
+        `map point (${event.latlng.lat.toFixed(4)}, ${event.latlng.lng.toFixed(4)})`);
+    });
+  } else {
+    stateMap.setView(coords, 10);
+    stateMapMarker.setLatLng(coords);
+  }
+  stateMapMarker.bindPopup(`<strong>${capital}</strong><br>${selectedState[0]} capital`).openPopup();
+  setTimeout(() => stateMap.invalidateSize(), 150);
+}
+
+/* ===== VISITOR LOCATION AND ROUTE FINDER ===== */
+function setRouteStatus(message) {
+  document.getElementById('routeStatus').textContent = message;
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    setRouteStatus('Location is not supported by this browser.');
+    return;
+  }
+
+  setRouteStatus('Requesting your location permission...');
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      visitorCoordinates = [
+        position.coords.latitude,
+        position.coords.longitude
+      ];
+
+      if (visitorLocationMarker) {
+        visitorLocationMarker.setLatLng(visitorCoordinates);
+      } else {
+        visitorLocationMarker = L.marker(visitorCoordinates)
+          .addTo(stateMap)
+          .bindPopup('Your current location');
+      }
+
+      document.getElementById('startLocationText').textContent =
+        `Starting point: ${visitorCoordinates[0].toFixed(5)}, ${visitorCoordinates[1].toFixed(5)}`;
+      stateMap.setView(visitorCoordinates, 13);
+      visitorLocationMarker.openPopup();
+      setRouteStatus('Your location is ready. Enter a destination or click the map.');
+    },
+    error => {
+      const messages = {
+        1: 'Location permission was denied. Allow location access in your browser settings and try again.',
+        2: 'Your location is currently unavailable. Check your device location settings.',
+        3: 'Location request timed out. Please try again.'
+      };
+      setRouteStatus(messages[error.code] || 'Could not access your location.');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+  );
+}
+
+async function geocodeDestination(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query + ', India')}`;
+  const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!response.ok) throw new Error('Destination search is temporarily unavailable.');
+  const results = await response.json();
+  if (!results.length) throw new Error('Destination not found. Try a nearby town, landmark or city.');
+  return {
+    coordinates: [Number(results[0].lat), Number(results[0].lon)],
+    name: results[0].display_name
+  };
+}
+
+async function drawRoute(destinationCoordinates, destinationName) {
+  if (!visitorCoordinates) {
+    setRouteStatus('First click “Use My Location” and allow location access.');
+    return;
+  }
+
+  selectedDestinationCoordinates = destinationCoordinates;
+  selectedDestinationName = destinationName;
+
+  if (destinationMarker) stateMap.removeLayer(destinationMarker);
+  destinationMarker = L.marker(destinationCoordinates)
+    .addTo(stateMap)
+    .bindPopup(`Destination: ${destinationName}`);
+
+  setRouteStatus('Calculating the driving route...');
+  document.getElementById('routeResults').replaceChildren();
+
+  try {
+    const [startLat, startLon] = visitorCoordinates;
+    const [endLat, endLon] = destinationCoordinates;
+    const url = `https://router.project-osrm.org/route/v1/driving/${startLon},${startLat};${endLon},${endLat}?overview=full&geometries=geojson`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('The routing service could not be reached.');
+    const data = await response.json();
+
+    if (data.code !== 'Ok' || !data.routes || !data.routes.length) {
+      throw new Error('No driving route was found for these locations.');
+    }
+
+    const route = data.routes[0];
+    if (routeLine) stateMap.removeLayer(routeLine);
+    routeLine = L.geoJSON(route.geometry, {
+      style: { color: '#e87518', weight: 6, opacity: 0.85 }
+    }).addTo(stateMap);
+
+    stateMap.fitBounds(routeLine.getBounds(), { padding: [25, 25] });
+
+    const distanceKm = (route.distance / 1000).toFixed(1);
+    const totalMinutes = Math.round(route.duration / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    const durationText = hours ? `${hours} hr ${minutes} min` : `${minutes} min`;
+
+    const results = document.getElementById('routeResults');
+    results.textContent = `Distance: ${distanceKm} km  |  Estimated driving time: ${durationText}`;
+    setRouteStatus(`Route found to ${destinationName}.`);
+  } catch (error) {
+    setRouteStatus(error.message || 'Could not calculate the route. Please try again.');
+  }
+}
+
+async function findRoute() {
+  const query = document.getElementById('destinationInput').value.trim();
+  if (!query) {
+    setRouteStatus('Please enter a destination first.');
+    return;
+  }
+  if (!visitorCoordinates) {
+    setRouteStatus('First click “Use My Location” and allow location access.');
+    return;
+  }
+
+  try {
+    setRouteStatus('Searching for your destination...');
+    const destination = await geocodeDestination(query);
+    await drawRoute(destination.coordinates, destination.name);
+  } catch (error) {
+    setRouteStatus(error.message || 'Could not find that destination.');
+  }
+}
+
+function clearRoute() {
+  if (routeLine && stateMap) stateMap.removeLayer(routeLine);
+  if (destinationMarker && stateMap) stateMap.removeLayer(destinationMarker);
+  routeLine = null;
+  destinationMarker = null;
+  selectedDestinationCoordinates = null;
+  selectedDestinationName = '';
+  document.getElementById('destinationInput').value = '';
+  document.getElementById('routeResults').replaceChildren();
+  setRouteStatus('Route cleared. Enter another destination or click the map.');
+}
+
 /* ===== SHOW A STATE (no page reload) ===== */
 function showState(i) {
   const s = states[i];
+  selectedState = s;
+  document.getElementById('weatherPanel').classList.remove('visible');
+  document.getElementById('mapPanel').classList.remove('visible');
+  clearRoute();
+  document.getElementById('weatherDetails').replaceChildren();
+  document.getElementById('weatherMessage').textContent = 'Click “Check Weather” to load current conditions for this capital.';
   const set = (id, text) => document.getElementById(id).textContent = text;
   set('sName', s[0]); set('emoji', s[8]); set('sIntro', s[7]);
   set('sCap', s[1]); set('sYear', s[2]); set('sLang', s[3]);
